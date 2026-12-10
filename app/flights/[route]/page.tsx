@@ -267,7 +267,7 @@ export default async function RoutePage({ params }: { params: Promise<{ route: s
                 {
                   icon: '🔔',
                   title: 'Compare All Cabins',
-                  text: 'Sometimes the difference between Economy and Main Cabin Select is just $30–50 — worth checking for the extra flexibility.',
+                  text: 'Sometimes the difference between Basic Economy and Main Cabin Select is just $30–50 — worth checking for the extra flexibility.',
                 },
               ].map(tip => (
                 <div key={tip.title} className="bg-white rounded-2xl border border-gray-200 p-5">
