@@ -8,7 +8,7 @@ const FAQS = [
     id: 'cancellation',
     category: 'Cancellations & Refunds',
     q: 'How do I cancel my booking?',
-    a: 'SkyBookFare does not issue tickets. Cancel through Kayak or the airline that issued your ticket, using the confirmation they sent you. Cancellation is subject to that provider\'s fare rules.',
+    a: 'Prototype bookings are not airline tickets. There is nothing to cancel with an airline for simulated checkouts.',
   },
   {
     id: 'refund',
@@ -38,13 +38,13 @@ const FAQS = [
     id: 'payment',
     category: 'Payment',
     q: 'Does SkyBookFare take payment?',
-    a: 'SkyBookFare does not process payments and is not PCI DSS certified. When you select a flight, you continue to Kayak to pay. Payment methods are those Kayak or the airline offer.',
+    a: 'Checkout is a product prototype: payment is simulated, card details are not stored or charged, and no airline ticket is issued.',
   },
   {
     id: 'confirmation',
     category: 'Booking',
     q: 'Where is my booking confirmation?',
-    a: 'Your e-ticket and booking reference come from Kayak or the airline after you complete the purchase there — not from SkyBookFare. Check the email you used on Kayak, including spam.',
+    a: 'Prototype bookings save a reference in this browser only. No airline e-ticket is issued.',
   },
   {
     id: 'checkin',

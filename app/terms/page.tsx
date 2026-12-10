@@ -36,7 +36,7 @@ export default function TermsPage() {
             },
             {
               title: '3. Bookings and Payments',
-              body: 'SkyBookFare does not process payments or issue tickets. When you select a flight, you are taken to Kayak (or another booking partner) to complete the purchase. Any contract of carriage is between you and the airline; payment is processed by Kayak or the airline, not by SkyBookFare. Prices shown on SkyBookFare are estimates for comparison and may differ on the partner site. SkyBookFare does not add its own booking fee.',
+              body: 'SkyBookFare checkout is currently a product prototype. Payment is simulated, card details are not stored or charged, and no airline ticket is issued. Prices shown are for demonstration and comparison. SkyBookFare does not add its own booking fee.',
             },
             {
               title: '4. Fare Rules and Cancellations',

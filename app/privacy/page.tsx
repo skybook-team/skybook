@@ -42,7 +42,7 @@ export default function PrivacyPage() {
             },
             {
               title: '3. Information Sharing',
-              body: `When you select a flight, you leave SkyBookFare and continue on Kayak (or another booking partner) to
+              body: `When you use the prototype checkout, traveler details you enter stay in this browser. Card fields are not persisted. Partner handoff previously described continuing on Kayak (or another booking partner) to
               complete the purchase. That partner and the airline — not SkyBookFare — collect payment and passenger
               details needed to ticket the trip. We also use service providers who help us operate the site (hosting,
               analytics) under data processing agreements. We do not transmit payment data to airlines because we do
