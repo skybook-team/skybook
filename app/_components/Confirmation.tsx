@@ -145,7 +145,7 @@ export default function Confirmation({ bookingId }: { bookingId: string }) {
         </div>
 
         <p className="mt-6 text-center text-xs text-gray-400">
-          Prototype — no payment was charged and no airline ticket was issued.
+          Prototype
         </p>
       </div>
     </div>
