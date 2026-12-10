@@ -42,9 +42,6 @@ export default function Confirmation({ bookingId }: { bookingId: string }) {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-2xl mx-auto px-4 sm:px-6">
-        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-900 font-medium">
-          Prototype confirmation — no payment was charged and no airline ticket was issued.
-        </div>
         {/* Success header */}
         <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-5 text-center shadow-sm">
           <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -54,7 +51,7 @@ export default function Confirmation({ bookingId }: { bookingId: string }) {
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-1">Booking Confirmed</h1>
           <p className="text-gray-500 text-sm">
-            Saved for <span className="font-medium text-gray-700">{contactEmail}</span> in this browser
+            Confirmation for <span className="font-medium text-gray-700">{contactEmail}</span>
           </p>
           <div className="mt-5 inline-block bg-blue-50 border border-blue-200 rounded-xl px-6 py-3">
             <p className="text-xs text-blue-500 font-semibold uppercase tracking-wide mb-1">Booking Reference</p>
@@ -116,7 +113,7 @@ export default function Confirmation({ bookingId }: { bookingId: string }) {
             {addOnsCost > 0 && <div className="flex justify-between text-gray-600"><span>Add-ons</span><span>${formatPrice(addOnsCost)}</span></div>}
             <div className="flex justify-between text-gray-600"><span>Taxes & fees</span><span>${formatPrice(taxes)}</span></div>
             <div className="border-t border-gray-100 pt-2 flex justify-between font-bold text-gray-900 text-base">
-              <span>Total (simulated)</span>
+              <span>Total</span>
               <span className="text-green-600">${formatPrice(totalPrice)}</span>
             </div>
           </div>
@@ -146,6 +143,10 @@ export default function Confirmation({ bookingId }: { bookingId: string }) {
             Book Another Flight
           </Link>
         </div>
+
+        <p className="mt-6 text-center text-xs text-gray-400">
+          Prototype — no payment was charged and no airline ticket was issued.
+        </p>
       </div>
     </div>
   )

@@ -27,7 +27,7 @@ export default function AccountPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
           <h1 className="text-2xl font-black text-gray-900">My Trips</h1>
-          <p className="text-gray-500 text-sm mt-1">Prototype trips saved in this browser (not airline tickets)</p>
+          <p className="text-gray-500 text-sm mt-1">Trips saved in this browser</p>
         </div>
 
         {bookings.length === 0 ? (

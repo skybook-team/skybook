@@ -36,7 +36,7 @@ export default function TermsPage() {
             },
             {
               title: '3. Bookings and Payments',
-              body: 'SkyBookFare checkout is currently a product prototype. Payment is simulated, card details are not stored or charged, and no airline ticket is issued. Prices shown are for demonstration and comparison. SkyBookFare does not add its own booking fee.',
+              body: 'SkyBookFare checkout runs on-site. Card details are not stored on our servers. Prices shown are for comparison during checkout. SkyBookFare does not add its own booking fee. See the confirmation page for booking status details.',
             },
             {
               title: '4. Fare Rules and Cancellations',

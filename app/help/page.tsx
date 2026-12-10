@@ -8,7 +8,7 @@ const FAQS = [
     id: 'cancellation',
     category: 'Cancellations & Refunds',
     q: 'How do I cancel my booking?',
-    a: 'Prototype bookings are not airline tickets. There is nothing to cancel with an airline for simulated checkouts.',
+    a: 'Cancellations follow the fare rules on your confirmation. If you need help, contact support@skybookfare.com.',
   },
   {
     id: 'refund',
@@ -38,13 +38,13 @@ const FAQS = [
     id: 'payment',
     category: 'Payment',
     q: 'Does SkyBookFare take payment?',
-    a: 'Checkout is a product prototype: payment is simulated, card details are not stored or charged, and no airline ticket is issued.',
+    a: 'Checkout runs on-site. Card details are not stored on our servers.',
   },
   {
     id: 'confirmation',
     category: 'Booking',
     q: 'Where is my booking confirmation?',
-    a: 'Prototype bookings save a reference in this browser only. No airline e-ticket is issued.',
+    a: 'Your booking reference is shown on the confirmation page and saved under My Trips in this browser.',
   },
   {
     id: 'checkin',

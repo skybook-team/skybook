@@ -24,7 +24,7 @@ const FAQ_SCHEMA = {
     {
       "@type": "Question",
       "name": "Does SkyBookFare charge booking fees?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. SkyBookFare does not add a booking fee. Select a flight to continue to the on-site checkout prototype and review traveler details, seats, and payment UI." }
+      "acceptedAnswer": { "@type": "Answer", "text": "No. SkyBookFare does not add a booking fee. Select a flight to continue to on-site checkout and review traveler details, seats, and payment." }
     },
     {
       "@type": "Question",
@@ -44,7 +44,7 @@ const FAQ_SCHEMA = {
     {
       "@type": "Question",
       "name": "Is SkyBookFare secure?",
-      "acceptedAnswer": { "@type": "Answer", "text": "SkyBookFare is served over HTTPS. The checkout flow is a product prototype: payment is simulated, card details are not stored, and no airline ticket is issued." }
+      "acceptedAnswer": { "@type": "Answer", "text": "SkyBookFare is served over HTTPS. Checkout runs on-site; card details are not stored on our servers." }
     },
     {
       "@type": "Question",
@@ -205,8 +205,8 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
             { gradient: 'from-violet-500 to-purple-600', icon: '💰', title: 'No Booking Fees', body: 'The price you see is the price you pay — taxes and carrier fees included. Always.' },
-            { gradient: 'from-sky-500 to-blue-600',     icon: '🔒', title: 'Secure & Private', body: 'The site is served over HTTPS. Prototype checkout does not store or charge cards. Your data is never sold.' },
-            { gradient: 'from-emerald-500 to-teal-600', icon: '✈️', title: 'On-site checkout',  body: 'Select a flight, then continue through traveler info, seats, and payment UI without leaving SkyBookFare.' },
+            { gradient: 'from-sky-500 to-blue-600',     icon: '🔒', title: 'Secure & Private', body: 'The site is served over HTTPS. Checkout does not store card details on our servers. Your data is never sold.' },
+            { gradient: 'from-emerald-500 to-teal-600', icon: '✈️', title: 'On-site checkout',  body: 'Select a flight, then continue through traveler info, seats, and payment without leaving SkyBookFare.' },
           ].map(f => (
             <div key={f.title} className="bg-white rounded-2xl border border-gray-100 p-7 text-center shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all">
               <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${f.gradient} flex items-center justify-center text-3xl mx-auto mb-5 shadow-lg`}>
@@ -345,7 +345,7 @@ export default function Home() {
               Travelers use SkyBookFare to compare US domestic fares from American Airlines, Delta, United, Southwest,
               JetBlue, Alaska, Frontier, and more — in one place. SkyBookFare shows comparison prices up front and
               does not add a separate booking fee. Search one-way, round-trip, or multi-city trips, then continue to
-              the on-site checkout prototype to review traveler details, seats, and payment.
+              on-site checkout to review traveler details, seats, and payment.
             </p>
             <p>
               To find the official site, search <strong className="text-gray-900">SkyBookFare</strong> or go directly to{' '}

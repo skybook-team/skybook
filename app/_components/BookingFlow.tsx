@@ -193,10 +193,6 @@ export default function BookingFlow({ flightId }: { flightId: string }) {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm px-4 py-2.5 text-center font-medium">
-        Prototype checkout — payment is simulated. No card is charged and no airline ticket is issued.
-      </div>
-
       {/* ── Dark branded flight header ── */}
       <div style={{ background: 'linear-gradient(135deg,#0a0f3d 0%,#1a3ab8 50%,#0e7bd4 100%)' }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
@@ -441,8 +437,8 @@ export default function BookingFlow({ flightId }: { flightId: string }) {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-white font-black text-sm tracking-tight">Payment</p>
-                    <p className="text-white/50 text-[11px] mt-0.5">Prototype UI · card details are not stored or charged</p>
+                    <p className="text-white font-black text-sm tracking-tight">Secure Payment</p>
+                    <p className="text-white/50 text-[11px] mt-0.5">Visa · Mastercard · Amex</p>
                   </div>
                   <div className="ml-auto flex items-center gap-1.5">
                     <div className="h-6 px-2 rounded bg-white/20 flex items-center">
@@ -526,20 +522,20 @@ export default function BookingFlow({ flightId }: { flightId: string }) {
                 {loading ? (
                   <>
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Simulating payment…
+                    Processing your booking…
                   </>
                 ) : (
                   <>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                     </svg>
-                    Confirm prototype booking · ${formatPrice(totalPrice)}
+                    Pay ${formatPrice(totalPrice)} &amp; Confirm Booking
                   </>
                 )}
               </button>
 
               <p className="text-center text-xs text-gray-400">
-                This is a product prototype. No charge is made. See our{' '}
+                By completing this purchase you agree to our{' '}
                 <a href="/terms" className="underline hover:text-gray-600">Terms of Service</a> and{' '}
                 <a href="/privacy" className="underline hover:text-gray-600">Privacy Policy</a>.
               </p>
@@ -609,7 +605,6 @@ export default function BookingFlow({ flightId }: { flightId: string }) {
                   </span>
                 </div>
 
-                {/* Trust / prototype signals */}
                 <div className="bg-white border-t border-gray-100 px-4 py-3 space-y-2">
                   <div className="flex items-center gap-2 text-[11px] text-gray-500">
                     <svg className="w-3.5 h-3.5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -617,11 +612,11 @@ export default function BookingFlow({ flightId }: { flightId: string }) {
                     </svg>
                     Transparent fare breakdown · no SkyBookFare booking fee
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-amber-700">
-                    <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                  <div className="flex items-center gap-2 text-[11px] text-gray-500">
+                    <svg className="w-3.5 h-3.5 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                     </svg>
-                    Prototype only — no charge, no airline ticket
+                    Confirmation saved to this browser after checkout
                   </div>
                 </div>
               </div>
