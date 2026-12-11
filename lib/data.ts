@@ -22,6 +22,21 @@ export interface FlightClass {
   seatsLeft: number
 }
 
+/** One marketed flight within a connecting itinerary */
+export interface ItinerarySegment {
+  flightNumber: string
+  airlineName: string
+  airlineCode: string
+  fromCode: string
+  toCode: string
+  fromCity: string
+  toCity: string
+  departureTime: string
+  arrivalTime: string
+  durationMinutes: number
+  aircraft?: string
+}
+
 export interface Flight {
   id: string
   flightNumber: string
@@ -43,6 +58,8 @@ export interface Flight {
   featured?: boolean
   layoverMin?: number
   connectionDetail?: string
+  /** Structured legs for formal multi-leg itinerary display */
+  segments?: ItinerarySegment[]
 }
 
 export interface Passenger {
@@ -452,6 +469,50 @@ export function generateFlights(from: string, to: string, date: string): Flight[
       const r = seededRand(`${from}-${to}-${date}-sched-${i}`)
       const seatsLeft = 1 + Math.floor(r() * maxSeats)
 
+      let segments: ItinerarySegment[] | undefined
+      if (sf.legs?.length) {
+        let cursorDate = date
+        let prevArr: Date | null = null
+        segments = sf.legs.map(leg => {
+          const legAirlineCode = leg.flightNumber.split(' ')[0] || sf.code
+          const legAirline = AIRLINES.find(a => a.code === legAirlineCode) ?? airline
+          const depTZ = AIRPORT_TZ[leg.from] ?? 'America/Chicago'
+          const arrTZ = AIRPORT_TZ[leg.to] ?? 'America/Chicago'
+          let legDep = localToUTC(cursorDate, leg.dep, depTZ)
+          if (prevArr && legDep.getTime() < prevArr.getTime() - 60 * 60000) {
+            // Overnight connection — roll the local calendar day forward
+            const next = new Date(`${cursorDate}T12:00:00`)
+            next.setDate(next.getDate() + 1)
+            cursorDate = next.toISOString().slice(0, 10)
+            legDep = localToUTC(cursorDate, leg.dep, depTZ)
+          }
+          let legArr = localToUTC(cursorDate, leg.arr, arrTZ)
+          if (legArr.getTime() <= legDep.getTime()) {
+            const next = new Date(`${cursorDate}T12:00:00`)
+            next.setDate(next.getDate() + 1)
+            const arrDateStr = next.toISOString().slice(0, 10)
+            legArr = localToUTC(arrDateStr, leg.arr, arrTZ)
+            cursorDate = arrDateStr
+          }
+          prevArr = legArr
+          const fromAp = AIRPORTS.find(a => a.code === leg.from)
+          const toAp = AIRPORTS.find(a => a.code === leg.to)
+          return {
+            flightNumber: leg.flightNumber,
+            airlineName: legAirline.name,
+            airlineCode: legAirline.code,
+            fromCode: leg.from,
+            toCode: leg.to,
+            fromCity: fromAp?.city ?? leg.from,
+            toCity: toAp?.city ?? leg.to,
+            departureTime: legDep.toISOString(),
+            arrivalTime: legArr.toISOString(),
+            durationMinutes: leg.dur,
+            aircraft: leg.ac,
+          }
+        })
+      }
+
       return {
         id:             `sched-${from}-${to}-${date}-${sf.code}${sf.num}`,
         flightNumber:   sf.label ?? `${sf.code} ${sf.num}`,
@@ -469,6 +530,7 @@ export function generateFlights(from: string, to: string, date: string): Flight[
         featured:       sf.featured,
         layoverMin:     sf.layoverMin,
         connectionDetail: sf.connectionDetail,
+        segments,
         economy:  { price: economyPrice,                                  seatsLeft },
         business: { price: Math.round(economyPrice * 2.8 * 100) / 100,    seatsLeft: Math.max(1, Math.floor(seatsLeft * 0.3)) },
         first:    { price: Math.round(economyPrice * 5.5 * 100) / 100,    seatsLeft: Math.max(1, Math.floor(seatsLeft * 0.12)) },

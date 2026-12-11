@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { AIRPORTS, AIRLINES, AIRPORT_TZ, getBasePrice, localToUTC, generateFlights, type Flight } from '@/lib/data'
+import {
+  AIRPORTS, AIRLINES, AIRPORT_TZ, getBasePrice, localToUTC, generateFlights,
+  type Flight, type ItinerarySegment,
+} from '@/lib/data'
 import { applyDatePricing, getScheduledFlights } from '@/lib/schedule'
 import { normalizeFlightEconomyPrices } from '@/lib/pricing'
 
@@ -40,6 +43,13 @@ function makeCabinPrices(economy: number, seatsLeft: number) {
 
 // ── SerpAPI path ──────────────────────────────────────────────────────────────
 
+function formatMultiLegFlightNumber(nums: string[]): string {
+  const cleaned = nums.map(n => n.trim()).filter(Boolean)
+  if (cleaned.length === 0) return ''
+  if (cleaned.length === 1) return cleaned[0]
+  return cleaned.join(' / ')
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapSerpOffer(offer: any, idx: number, date: string): Flight | null {
   try {
@@ -65,8 +75,12 @@ function mapSerpOffer(offer: any, idx: number, date: string): Flight | null {
     const stops    = legs.length - 1
     const stopCity = stops > 0 ? legs[0].arrival_airport.id : undefined
 
-    // SerpAPI gives "Boeing 737", "Airbus A321", etc.
-    const aircraft = (first.airplane as string | undefined) ?? 'Boeing 737-800'
+    const aircraftNames = legs
+      .map(l => (l.airplane as string | undefined) ?? '')
+      .filter(Boolean)
+    const aircraft = aircraftNames.length
+      ? [...new Set(aircraftNames)].join(' / ')
+      : ((first.airplane as string | undefined) ?? 'Boeing 737-800')
 
     const durationMinutes: number = offer.total_duration ?? first.duration ?? 180
 
@@ -78,6 +92,50 @@ function mapSerpOffer(offer: any, idx: number, date: string): Flight | null {
     const depUTC = localToUTC(depDateStr, depTimeStr, depTZ)
     const arrUTC = localToUTC(arrDateStr, arrTimeStr, arrTZ)
 
+    const legNumbers = legs.map((l, i) =>
+      (l.flight_number as string) || `${airlineCode} ${1000 + idx + i}`
+    )
+    const flightNumber = formatMultiLegFlightNumber(legNumbers)
+
+    const segments: ItinerarySegment[] = legs.map((l, i) => {
+      const fromId = l.departure_airport.id as string
+      const toId = l.arrival_airport.id as string
+      const fromAp = makeAp(fromId, l.departure_airport.name)
+      const toAp = makeAp(toId, l.arrival_airport.name)
+      const lDepTZ = AIRPORT_TZ[fromId] ?? 'America/Chicago'
+      const lArrTZ = AIRPORT_TZ[toId] ?? 'America/Chicago'
+      const [lDepDate, lDepTime] = (l.departure_airport.time as string).split(' ')
+      const [lArrDate, lArrTime] = (l.arrival_airport.time as string).split(' ')
+      const lDep = localToUTC(lDepDate, lDepTime, lDepTZ)
+      const lArr = localToUTC(lArrDate, lArrTime, lArrTZ)
+      const code = ((l.flight_number as string) ?? '').split(' ')[0] || airlineCode
+      const name = (l.airline as string) || AIRLINES.find(a => a.code === code)?.name || code
+      const dur = typeof l.duration === 'number'
+        ? l.duration
+        : Math.max(1, Math.round((lArr.getTime() - lDep.getTime()) / 60000))
+      return {
+        flightNumber: legNumbers[i],
+        airlineName: name,
+        airlineCode: code,
+        fromCode: fromId,
+        toCode: toId,
+        fromCity: fromAp.city,
+        toCity: toAp.city,
+        departureTime: lDep.toISOString(),
+        arrivalTime: lArr.toISOString(),
+        durationMinutes: dur,
+        aircraft: (l.airplane as string | undefined) ?? undefined,
+      }
+    })
+
+    let layoverMin: number | undefined
+    if (segments.length >= 2) {
+      layoverMin = Math.max(
+        0,
+        Math.round((new Date(segments[1].departureTime).getTime() - new Date(segments[0].arrivalTime).getTime()) / 60000),
+      )
+    }
+
     // Our own pricing — SerpAPI price is intentionally ignored
     const base         = getBasePrice(durationMinutes, airlineCode, origin.code, destination.code)
     const economyPrice = priceWithNoise(base, date)
@@ -87,7 +145,7 @@ function mapSerpOffer(offer: any, idx: number, date: string): Flight | null {
 
     return {
       id:              `serp-${first.departure_airport.id}-${last.arrival_airport.id}-${date}-${idx}`,
-      flightNumber:    (first.flight_number as string) ?? `${airlineCode} ${1000 + idx}`,
+      flightNumber,
       airline,
       origin,
       destination,
@@ -99,6 +157,8 @@ function mapSerpOffer(offer: any, idx: number, date: string): Flight | null {
       aircraft,
       carryOnIncluded: true,
       checkedBagPrice,
+      layoverMin,
+      segments: segments.length > 1 ? segments : undefined,
       ...makeCabinPrices(economyPrice, seatsLeft),
     } as Flight
   } catch (e) {
@@ -196,12 +256,61 @@ function mapAmadeusOffer(offer: any, idx: number, date: string): Flight | null {
     const fareDetails      = offer.travelerPricings?.[0]?.fareDetailsBySegment?.[0]
     const includedBags     = fareDetails?.includedCheckedBags?.quantity ?? 0
     const checkedBagPrice: number | null = includedBags > 0 ? null : 30
-    const aircraftCode     = first.aircraft?.code ?? ''
-    const aircraft         = AIRCRAFT_CODES[aircraftCode] ?? (aircraftCode ? `Aircraft ${aircraftCode}` : 'Boeing 737-800')
+    const aircraftNames = segs.map((s: { aircraft?: { code?: string } }) => {
+      const c = s.aircraft?.code ?? ''
+      return AIRCRAFT_CODES[c] ?? (c ? `Aircraft ${c}` : '')
+    }).filter(Boolean)
+    const aircraft = aircraftNames.length
+      ? [...new Set(aircraftNames)].join(' / ')
+      : 'Boeing 737-800'
+
+    const legNumbers = segs.map((s: { carrierCode?: string; operating?: { carrierCode?: string }; number?: string }, i: number) => {
+      const c = s.carrierCode ?? s.operating?.carrierCode ?? code
+      return `${c} ${s.number ?? (1000 + idx + i)}`
+    })
+    const flightNumber = formatMultiLegFlightNumber(legNumbers)
+
+    const segments: ItinerarySegment[] = segs.map((s: {
+      carrierCode?: string
+      operating?: { carrierCode?: string }
+      number?: string
+      departure: { iataCode: string; at: string }
+      arrival: { iataCode: string; at: string }
+      aircraft?: { code?: string }
+      duration?: string
+    }, i: number) => {
+      const c = s.carrierCode ?? s.operating?.carrierCode ?? code
+      const fromAp = makeAp(s.departure.iataCode)
+      const toAp = makeAp(s.arrival.iataCode)
+      const depMs = new Date(s.departure.at).getTime()
+      const arrMs = new Date(s.arrival.at).getTime()
+      const acCode = s.aircraft?.code ?? ''
+      return {
+        flightNumber: legNumbers[i],
+        airlineName: AIRLINES.find(a => a.code === c)?.name ?? c,
+        airlineCode: c,
+        fromCode: s.departure.iataCode,
+        toCode: s.arrival.iataCode,
+        fromCity: fromAp.city,
+        toCity: toAp.city,
+        departureTime: s.departure.at,
+        arrivalTime: s.arrival.at,
+        durationMinutes: s.duration ? parseDuration(s.duration) : Math.max(1, Math.round((arrMs - depMs) / 60000)),
+        aircraft: AIRCRAFT_CODES[acCode] ?? (acCode ? `Aircraft ${acCode}` : undefined),
+      }
+    })
+
+    let layoverMin: number | undefined
+    if (segments.length >= 2) {
+      layoverMin = Math.max(
+        0,
+        Math.round((new Date(segments[1].departureTime).getTime() - new Date(segments[0].arrivalTime).getTime()) / 60000),
+      )
+    }
 
     return {
       id:              `am-${offer.id}-${idx}`,
-      flightNumber:    `${code} ${first.number}`,
+      flightNumber,
       airline,
       origin:          originAp,
       destination:     destinationAp,
@@ -213,6 +322,8 @@ function mapAmadeusOffer(offer: any, idx: number, date: string): Flight | null {
       aircraft,
       carryOnIncluded: true,
       checkedBagPrice,
+      layoverMin,
+      segments: segments.length > 1 ? segments : undefined,
       ...makeCabinPrices(economyPrice, seatsLeft),
     } as Flight
   } catch {

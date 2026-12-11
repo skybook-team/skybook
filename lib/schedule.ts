@@ -31,6 +31,16 @@ export interface ScheduledFlight {
    * and does not prefer it over SerpAPI/Amadeus results.
    */
   backfill?: boolean
+  /** Optional structured legs for formal itinerary display */
+  legs?: {
+    flightNumber: string
+    from: string
+    to: string
+    dep: string  // HH:MM local at `from`
+    arr: string  // HH:MM local at `to`
+    dur: number
+    ac?: string
+  }[]
 }
 
 // Keyed "ORIGIN-DEST" — all times are local departure at origin
@@ -804,7 +814,24 @@ const S: Record<string, ScheduledFlight[]> = {
       ac: 'Airbus A321 / Boeing 737 MAX 8', fare: 289, stops: 1, via: 'DFW',
       dates: ['2026-12-24'], featured: true, backfill: true, layoverMin: 132,
       connectionDetail:
-        'AA 2759 PHL 6:49a ET→DFW 10:00a CT (4h 11m) · 2h 12m layover in DFW · AA 2834 DFW 12:12p CT→SJC 2:03p PT (3h 51m)' },
+        'AA 2759 PHL 6:49a ET→DFW 10:00a CT (4h 11m) · 2h 12m layover in DFW · AA 2834 DFW 12:12p CT→SJC 2:03p PT (3h 51m)',
+      legs: [
+        { flightNumber: 'AA 2759', from: 'PHL', to: 'DFW', dep: '06:49', arr: '10:00', dur: 251, ac: 'Airbus A321' },
+        { flightNumber: 'AA 2834', from: 'DFW', to: 'SJC', dep: '12:12', arr: '14:03', dur: 231, ac: 'Boeing 737 MAX 8' },
+      ] },
+  ],
+
+  // Fri Jan 1, 2027: ensure AA 2046→AA 2488 via DFW is labeled with both flight numbers.
+  'SJC-PHL': [
+    { code: 'AA', num: 2046, label: 'AA 2046 / AA 2488', dep: '12:01', dur: 459,
+      ac: 'Boeing 737-800 / Airbus A321neo', fare: 289, stops: 1, via: 'DFW',
+      dates: ['2027-01-01'], featured: true, backfill: true, layoverMin: 55,
+      connectionDetail:
+        'AA 2046 SJC 12:01p PT→DFW 5:36p CT (3h 35m) · 55m layover in DFW · AA 2488 DFW 6:31p CT→PHL 10:40p ET (3h 9m)',
+      legs: [
+        { flightNumber: 'AA 2046', from: 'SJC', to: 'DFW', dep: '12:01', arr: '17:36', dur: 215, ac: 'Boeing 737-800' },
+        { flightNumber: 'AA 2488', from: 'DFW', to: 'PHL', dep: '18:31', arr: '22:40', dur: 189, ac: 'Airbus A321neo' },
+      ] },
   ],
 }
 
