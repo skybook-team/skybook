@@ -268,12 +268,16 @@ export async function GET(req: NextRequest) {
   }
 
   // Always load local schedule flights for this route/date
+  const scheduledRows = getScheduledFlights(from, to, date) ?? []
   const localFlights: Flight[] = generateFlights(from, to, date)
   // Curated rows in lib/schedule.ts — when present, their times win over live APIs
-  const hasCuratedSchedule = (getScheduledFlights(from, to, date)?.length ?? 0) > 0
+  // unless every row is an explicit `backfill` (gap-fill only; live stays authoritative).
+  const hasCuratedSchedule = scheduledRows.length > 0
+  const curatedIsBackfillOnly =
+    hasCuratedSchedule && scheduledRows.every(f => f.backfill === true)
 
   function mergeLive(live: Flight[]): Flight[] {
-    if (hasCuratedSchedule) {
+    if (hasCuratedSchedule && !curatedIsBackfillOnly) {
       // Prefer exact local times/durations; only append live results we don't already have
       const localNums = new Set(localFlights.map(f => f.flightNumber))
       // Also treat "AA 5175 / AA 3049" as covering a live "AA 5175"
@@ -287,9 +291,18 @@ export async function GET(req: NextRequest) {
       })
       return [...localFlights, ...extra]
     }
-    // No curated schedule: live first, then any local/generated fillers
+    // Live first; append local/generated (or backfill-only curated) flights SerpAPI omitted
     const liveNums = new Set(live.map(f => f.flightNumber))
-    return [...live, ...localFlights.filter(f => !liveNums.has(f.flightNumber))]
+    const livePrimary = new Set(live.map(f => f.flightNumber.split(' / ')[0].trim()))
+    return [
+      ...live,
+      ...localFlights.filter(f => {
+        if (liveNums.has(f.flightNumber)) return false
+        const primary = f.flightNumber.split(' / ')[0].trim()
+        if (livePrimary.has(primary)) return false
+        return true
+      }),
+    ]
   }
 
   // 1. Try SerpAPI — merge with local so user sees full list

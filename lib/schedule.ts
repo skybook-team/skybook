@@ -20,6 +20,17 @@ export interface ScheduledFlight {
   layoverMin?: number
   /** Human-readable connection breakdown shown in flight details */
   connectionDetail?: string
+  /**
+   * Exact ISO dates (YYYY-MM-DD) this row applies to.
+   * When set, the flight is included only on these dates (takes precedence over `days`).
+   * Use for one-off schedule backfills that supplement live API gaps.
+   */
+  dates?: string[]
+  /**
+   * When true, this row only fills a live-API gap: merge appends it if missing
+   * and does not prefer it over SerpAPI/Amadeus results.
+   */
+  backfill?: boolean
 }
 
 // Keyed "ORIGIN-DEST" — all times are local departure at origin
@@ -784,6 +795,17 @@ const S: Record<string, ScheduledFlight[]> = {
       connectionDetail: 'AA 2620 SJC 10:20a→ORD 4:15p (3h 55m) · 1h 20m layover in ORD · AA 3437 ORD 5:35p→CAK 8:20p (1h 45m)' },
     { code: 'AA', num: 2352, dep: '10:20', dur: 450, ac: 'CRJ-900',          fare: 134, stops: 1, via: 'CLT' },
   ],
+
+  // ── Philadelphia ↔ San Jose (API backfill for a known live gap) ─────────
+  // Thu Dec 24, 2026: SerpAPI/Google Flights omits AA 2759→AA 2834 via DFW.
+  // Curated row supplements that date only; other PHL–SJC results still come from live.
+  'PHL-SJC': [
+    { code: 'AA', num: 2759, label: 'AA 2759 / AA 2834', dep: '06:49', dur: 614,
+      ac: 'Airbus A321 / Boeing 737 MAX 8', fare: 289, stops: 1, via: 'DFW',
+      dates: ['2026-12-24'], featured: true, backfill: true, layoverMin: 132,
+      connectionDetail:
+        'AA 2759 PHL 6:49a ET→DFW 10:00a CT (4h 11m) · 2h 12m layover in DFW · AA 2834 DFW 12:12p CT→SJC 2:03p PT (3h 51m)' },
+  ],
 }
 
 // Price factor by how many days out the flight is
@@ -811,8 +833,12 @@ export function getScheduledFlights(
   // Use local noon to avoid UTC-midnight day-of-week shift for US users
   const d   = new Date(`${date}T12:00:00`)
   const dow = d.getDay()
-  // Keep only flights that operate on this day of week
-  return S[key].filter(f => !f.days || f.days.includes(dow))
+  return S[key].filter(f => {
+    // Exact-date backfills win over day-of-week rules
+    if (f.dates?.length) return f.dates.includes(date)
+    // Keep only flights that operate on this day of week (omit days = daily)
+    return !f.days || f.days.includes(dow)
+  })
 }
 
 export function applyDatePricing(baseFare: number, date: string): number {
